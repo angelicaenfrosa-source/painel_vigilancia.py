@@ -1,0 +1,102 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+# ======================
+# Dados da Vigilância em Saúde
+# ======================
+data = {
+    "Programa / Sistema": [
+        "SIM – Mortalidade",
+        "SINASC – Nascidos Vivos",
+        "SI-PNI – Imunizações",
+        "Cobertura Vacinal Infantil",
+        "VIGIAGUA – Qualidade da Água",
+        "SINAN – Notificação de Agravos",
+        "Encerramento de Casos DNCI",
+        "Controle da Dengue (Vetor)",
+        "Malária",
+        "Tuberculose (Contatos)",
+        "Hanseníase (Contatos)",
+        "Sífilis em Gestantes",
+        "HIV / Testagem",
+        "Saúde do Trabalhador (SINAN)",
+        "Violência (Notificação)",
+        "Óbitos por Arboviroses (2025)"
+    ],
+    "Meta Principal": [
+        "90% registros em até 60 dias",
+        "90% registros em até 60 dias",
+        "80% das salas com dados mensais",
+        "95% cobertura vacinal infantil",
+        "75% das análises realizadas",
+        "50 semanas com notificações",
+        "80% encerramento em até 60 dias",
+        "4 ciclos com 80% de cobertura",
+        "70% tratados oportunamente",
+        "70% dos contatos examinados",
+        "80% dos contatos examinados",
+        "2 testes por gestante",
+        "15% aumento na testagem",
+        "95% com ocupação preenchida",
+        "95% com raça/cor válida",
+        "75% encerramento em até 60 dias"
+    ],
+    "Indicador Monitorado": [
+        "Proporção de registros de óbito no prazo",
+        "Proporção de registros no prazo",
+        "Proporção de salas alimentadas",
+        "Cobertura de vacinas prioritárias",
+        "Percentual de amostras analisadas",
+        "Nº de semanas com notificações",
+        "Proporção de encerramento oportuno",
+        "Nº de ciclos com cobertura exigida",
+        "Proporção de tratamento oportuno",
+        "Proporção de contatos examinados",
+        "Proporção de contatos examinados",
+        "Nº médio de testes por gestante",
+        "Percentual de aumento de testes",
+        "Proporção com ocupação preenchida",
+        "Proporção com raça/cor preenchida",
+        "Proporção de óbitos encerrados no prazo"
+    ]
+}
+
+# Criar DataFrame
+df = pd.DataFrame(data)
+
+# ======================
+# Layout do Dashboard
+# ======================
+st.set_page_config(page_title="Painel Vigilância em Saúde", layout="wide")
+
+st.title("📊 Painel Interativo – Vigilância em Saúde")
+st.markdown("Explore metas, programas e indicadores da Vigilância em Saúde")
+
+# Filtro de busca por programa
+busca = st.text_input("🔍 Buscar Programa/Sistema:")
+if busca:
+    df = df[df["Programa / Sistema"].str.contains(busca, case=False, na=False)]
+
+# Filtro por Meta
+meta_opcao = st.multiselect("🎯 Filtrar por Meta Principal", options=df["Meta Principal"].unique())
+if meta_opcao:
+    df = df[df["Meta Principal"].isin(meta_opcao)]
+
+# Mostrar tabela filtrada
+st.dataframe(df, use_container_width=True)
+
+# Gráfico interativo
+if not df.empty:
+    fig = px.bar(
+        df,
+        x="Programa / Sistema",
+        y="Meta Principal",
+        color="Programa / Sistema",
+        text="Indicador Monitorado",
+        title="Visualização das Metas e Indicadores"
+    )
+    fig.update_traces(textposition="outside")
+    st.plotly_chart(fig, use_container_width=True)
+else:
+    st.warning("⚠ Nenhum resultado encontrado com os filtros aplicados.")
